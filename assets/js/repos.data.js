@@ -4,12 +4,12 @@
  * 本文件由 .github/workflows/repos.yml 自动生成，请勿手工编辑。
  * 页面把它当普通本地脚本加载，不在运行时调 GitHub API。
  *
- * @generated 2026-11-02T11:13:01Z
+ * @generated 2026-11-09T11:37:21Z
  */
 window.OhtoRepos = {
-  "generated": "2026-11-02",
+  "generated": "2026-11-09",
   "login": "Ohto-Ai",
-  "total": 47,
+  "total": 48,
   "featured": [
     {
       "name": "PostLive",
