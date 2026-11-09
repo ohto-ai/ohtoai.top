@@ -31,7 +31,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LOGIN: Ohto-Ai
           # 展示顺序即此顺序
+          # screen-copy 是带线上服务的网站：卡片链接取 GitHub 仓库的
+          # homepage 字段（work.js 里处理），所以只要在仓库设置里维护
+          # homepage 就行，这里不用特判。
           FEATURED: >-
+            screen-copy
             PostLive
             LightPaper
             NonogramGenerator
@@ -125,6 +129,9 @@ jobs:
                     | {
                         name: $r.name,
                         desc: ($over[0][$r.name] // $r.description // ""),
+                        # 仓库设了 homepage（线上地址）就透传给页面，
+                        # work.js 会优先把它作为卡片链接。
+                        homepage: ($r.homepage // ""),
                         lang: ($r.language // ""),
                         stars: $r.stargazers_count,
                         year: ($r.pushed_at | split("-")[0] | tonumber),

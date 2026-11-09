@@ -56,7 +56,10 @@
     function buildCard(repo) {
         var a = document.createElement("a");
         a.className = "work-card";
-        a.href = "https://github.com/" + (data.login || "Ohto-Ai") + "/" + repo.name;
+        // 有线上地址的仓库（GitHub homepage 字段）优先链到线上，
+        // 其余照旧链到仓库本身。
+        a.href = repo.homepage ||
+            "https://github.com/" + (data.login || "Ohto-Ai") + "/" + repo.name;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
 
