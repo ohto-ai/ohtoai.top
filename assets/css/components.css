@@ -276,6 +276,49 @@
 .work-card--h-flip .work-card__shot { order: 2; }
 .work-card--h-flip .work-card__body { order: 1; }
 
+/* 首位精选的通栏大卡：不进砖墙，横跨整个容器压在墙上面。
+   图占约 6 成宽、16:9 满高（截图就是 16:9，不会被裁得只剩一条），
+   文字栏吸收剩余高度。面积是普通砖块的好几倍，留给主推项目。 */
+.work-card--feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: stretch;
+    margin-bottom: 2px; /* 与砖墙同款砖缝 */
+}
+
+.work-card--feature .work-card__shot {
+    aspect-ratio: 16 / 9;
+    border-right: 1px solid var(--border);
+    border-bottom: 0;
+}
+
+.work-card--feature .work-card__title {
+    padding: 1.4rem 1.5rem 1rem;
+    font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+    letter-spacing: -0.01em;
+}
+
+.work-card--feature .work-card__tags {
+    padding: 0.9rem 1.5rem;
+    gap: 0.5rem;
+}
+
+.work-card--feature .work-card__tag {
+    font-size: var(--fs-small);
+    padding: 0.25rem 0.65rem;
+}
+
+.work-card--feature .work-card__desc {
+    padding: 1rem 1.5rem 1.2rem;
+    font-size: clamp(0.95rem, 1.1vw, 1.1rem);
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.work-card--feature .work-card__foot {
+    padding: 0.8rem 1.5rem 1rem;
+}
+
 /* 图区。有截图就显示截图，没有就显示占位块。 */
 .work-card__shot {
     position: relative;
@@ -677,6 +720,18 @@
     }
 
     .work-grid .work-card--h .work-card__body { order: 0; }
+
+    /* 通栏大卡在单列宽度下退回上下堆叠（它不在 .work-grid 里，单独写） */
+    .work-card--feature {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .work-card--feature .work-card__shot {
+        aspect-ratio: 16 / 9;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
 
     /* 无 JS 降级列表在窄屏的排布 */
     .work-row {

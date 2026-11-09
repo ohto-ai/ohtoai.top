@@ -4,7 +4,8 @@
  * 数据来自 repos.data.js（由 GitHub Action 预生成，不走运行时 API）。
  * 每张卡片都是**真链接** —— 中键、右键复制链接、读屏软件、禁用 JS 全部正常。
  *
- * 布局是"砖墙"：三列宽度 5:4:3，砖块高度由图片比例和文字内容自然决定，
+ * 布局：首位精选单独渲染成通栏大卡（work-card--feature，大图 + 文字栏），
+ * 其余进"砖墙"：三列宽度 5:4:3，砖块高度由图片比例和文字内容自然决定，
  * 块与块之间只留 2px 缝。横向 / 纵向的图文组合也在这里决定 ——
  * 宽列隔一块做一次横向图文，窄列始终纵向。
  * 列数只在跨断点时重排一次，拖动窗口不会反复重建 DOM。
@@ -198,7 +199,7 @@
         currentKey = layout.key;
 
         var weights = layout.columns.map(function (c) { return c.weight; });
-        var counts = splitCounts(repos.length, weights);
+        var counts = splitCounts(wallRepos.length, weights);
 
         grid.textContent = "";
 
@@ -211,7 +212,7 @@
             var horizontal = 0;
 
             for (var i = 0; i < counts[columnIndex]; i++) {
-                var card = buildCard(repos[repoIndex]);
+                var card = buildCard(wallRepos[repoIndex]);
 
                 // 宽列隔一块做横向图文；相邻的横向块再左右翻转，
                 // 免得整列都是同一个方向。
@@ -258,6 +259,14 @@
         grid.parentNode.insertBefore(empty, grid.nextSibling);
         return;
     }
+
+    /* 首位精选不进砖墙，单独做成通栏大卡压在墙上面 ——
+       大图 + 文字栏，面积是普通砖块的好几倍，用来放主推项目。
+       剩下的照旧按列分砖。 */
+    var wallRepos = repos.slice(1);
+    var featureCard = buildCard(repos[0]);
+    featureCard.classList.add("work-card--feature", "reveal");
+    grid.parentNode.insertBefore(featureCard, grid);
 
     render();
 
