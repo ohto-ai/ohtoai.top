@@ -36,6 +36,7 @@ jobs:
             LightPaper
             NonogramGenerator
             picbed
+            fav
             webhook
             client-tools
             OpShop
@@ -58,6 +59,7 @@ jobs:
             PostLive=Client for a study live-streaming platform — a student research project
             LightPaper=A lightweight dynamic desktop (live wallpaper) engine in C++
             NonogramGenerator=Nonogram generator — logic puzzles that paint a bitmap
+            fav=Bookmark collection site — Cloudflare Pages + Functions + D1, password-protected writes, URL metadata autofill
         run: |
           set -euo pipefail
 

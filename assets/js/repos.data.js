@@ -75,6 +75,23 @@ window.OhtoRepos = {
       "shot": "assets/work/picbed.webp"
     },
     {
+      "name": "fav",
+      "desc": "Bookmark collection site — Cloudflare Pages + Functions + D1, password-protected writes, URL metadata autofill",
+      "lang": "JavaScript",
+      "stars": 2,
+      "year": 2026,
+      "topics": [
+        "bookmark",
+        "cloudflare-d1",
+        "cloudflare-pages",
+        "collection",
+        "favorites",
+        "javascript",
+        "static-site"
+      ],
+      "shot": "assets/work/fav.webp"
+    },
+    {
       "name": "webhook",
       "desc": "a webhook on Linux, Windows and MacOS.",
       "lang": "C++",
