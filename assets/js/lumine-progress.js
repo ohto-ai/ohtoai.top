@@ -102,14 +102,14 @@
     var P_STIFF = 130; // 弹簧刚度（1/s²）
     var P_DAMP = 2 * Math.sqrt(P_STIFF) * 0.82;
     var TRAIL_PX = 40; // 悬停时落后荧的距离
-    // 翻面死区。必须盖住弹簧的过冲回漂：满页跳跃时过冲 ~1%，回漂峰值
-    // 速度实测 ~0.06（进度/秒）——死区低于它的话，追上后那几像素的
-    // 回漂会把翻面弹回去，派蒙会原地抽风转向。0.15 是回漂的 2 倍余量，
-    // 又只有真实追赶速度（≥0.5）的三成，不影响正常转向。
-    var FLIP_DEADZONE = 0.15;
+    // 反转瞬间给弹簧的预充能系数与上限：让她"嗖"地绕到另一侧，
+    // 而不是慢吞吞横穿。脉冲 ∝ 距离，微反转时自动趋近于零。
+    var P_PULSE_K = 6;
+    var P_PULSE_MAX = 1.0;
     var pPos = 0;
     var pVel = 0;
     var paimonFlip = 1;
+    var lastDir = null;
     var paimonAttached = false;
     var rafLast = 0;
 
@@ -135,10 +135,6 @@
         pVel *= Math.exp(-P_DAMP * dt);
         pPos += pVel * dt;
         pPos = Math.min(1, Math.max(0, pPos));
-
-        // 朝向跟自己的速度走：她冲的方向才是"前方"
-        if (pVel > FLIP_DEADZONE) paimonFlip = 1;
-        else if (pVel < -FLIP_DEADZONE) paimonFlip = -1;
         writePaimon();
 
         // 追平且动能归零：休眠，不留常驻帧循环
@@ -198,6 +194,23 @@
             widget.setAttribute("data-dir", "back");
         }
         lastY = y;
+
+        // 派蒙朝向跟荧同步：队长转身，队员立即跟上（转身由 CSS 过渡平滑）。
+        // 不跟派蒙自己的速度走 —— 那会让小步滚动时她反应迟钝，
+        // 原地反转时甚至和荧对着脸。
+        var dir = widget.getAttribute("data-dir");
+        paimonFlip = dir === "back" ? -1 : 1;
+
+        // 反转瞬间：弹簧预充能，让她干脆地"嗖"一下绕到另一侧编队，
+        // 而不是慢吞吞横穿。脉冲 ∝ 距离 —— 微反转时距离趋近于零，
+        // 脉冲也随之趋近于零，不会抽风。
+        if (paimon && dir !== lastDir) {
+            lastDir = dir;
+            var gap = paimonTarget() - pPos;
+            if (Math.abs(gap) > 0.004) {
+                pVel = Math.max(-P_PULSE_MAX, Math.min(P_PULSE_MAX, gap * P_PULSE_K));
+            }
+        }
 
         // 派蒙：reduced-motion 直接贴住目标；否则每步推弹簧前进。
         // 这里推一步是给"没有 rAF/gsap 的环境"兜底 —— 真实浏览器里
