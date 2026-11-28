@@ -949,6 +949,9 @@ html:not(.js) .bgm {
     /* 图的显示尺寸。裁边后 163×176 近似方形，按宽度定档 */
     --lumine-size: clamp(3rem, 6vw, 4.25rem);
 
+    /* 派蒙比荧小一号：裁边后 139×205 */
+    --paimon-size: clamp(2.5rem, 4.6vw, 3.4rem);
+
     /* 航线起止留白。起点给左下角的 BGM 开关让位：表达式复制自
        .bgm__toggle 的定位 clamp，另加 44px(开关) + 12px(间隙)；
        终点留一点呼吸，不贴死右缘 */
@@ -1061,6 +1064,51 @@ html.is-loading .lumine-progress,
     }
 
     .lumine-progress__char {
+        animation: none;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   派蒙 —— 荧的小尾巴
+   同一套官方素材家族（周年拾光册活动，p01 精灵图 12KB webp）。
+   她的目标点 = 荧的位置往回让半个身位，用二阶弹簧（先慢后快、
+   带一点过冲）追赶：滚动时慢半拍，停下后扑腾着追上来。
+   逐帧动画所以 X 不用 left（会触发布局），整体 translate3d 走
+   合成器路径，JS 只写 --paimon-x（像素）和 --paimon-flip（±1）。
+   她纯装饰：pointer-events:none、aria-hidden，拖拽/键盘都只在荧身上。
+   -------------------------------------------------------------------------- */
+
+.lumine-progress__paimon {
+    position: absolute;
+    left: 0;
+    /* 飞得比荧高一点：小个子飘在上层，相遇时是"编队"而不是叠影 */
+    bottom: 1.05rem;
+    width: var(--paimon-size);
+    transform: translate3d(var(--paimon-x, 0px), 0, 0) scaleX(var(--paimon-flip, 1));
+    pointer-events: none;
+    will-change: transform;
+}
+
+.lumine-progress__paimon-char {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* 派蒙扑腾得慌张：小振幅高频率，相位与荧的浮动错开 */
+    animation: paimon-flap 1.7s ease-in-out infinite alternate;
+    filter: drop-shadow(0 8px 12px oklch(0% 0 0 / 0.35));
+}
+
+@keyframes paimon-flap {
+    from {
+        translate: 0 3px;
+    }
+    to {
+        translate: 0 -2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lumine-progress__paimon-char {
         animation: none;
     }
 }

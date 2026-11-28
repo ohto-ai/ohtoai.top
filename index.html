@@ -531,6 +531,13 @@
             <img class="lumine-progress__char" src="assets/img/lumine-progress.webp"
                 alt="" width="163" height="176" decoding="async" draggable="false" />
         </div>
+        <!-- 派蒙：拖尾弹簧。她的目标点 = 荧的位置往回让半个身位，
+             二阶弹簧（先慢后快、带一点过冲）追赶 —— 滚动时慢半拍，
+             停下后扑腾着追上来。纯装饰，aria-hidden + pointer-events:none。 -->
+        <div class="lumine-progress__paimon" aria-hidden="true">
+            <img class="lumine-progress__paimon-char" src="assets/img/paimon-progress.webp"
+                alt="" width="139" height="205" decoding="async" draggable="false" />
+        </div>
     </div>
 
     <!-- 背景音乐：HOYO-MiX《风息的离别诗》整曲（175s，Opus mono 24k ≈ 616KB，
