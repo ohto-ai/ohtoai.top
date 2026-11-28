@@ -252,26 +252,15 @@
              ================================================================== -->
         <section class="hero" id="top">
             <div class="container">
-                <!-- 常驻动画：Live2D 立绘。画布由 hero-live2d.js 懒加载运行时后
-                     动态插入 #hero-stage —— 揭幕结束 + 浏览器空闲才开始拉
-                     ~700KB 库 + ~2.7MB 模型，不占首帧预算。
-                     当前挂的是官方示例 Haru（管线占位），后续整体换成正统荧。
-                     任何一步失败 stage 都整个让位，只剩线框底衬和辉光。 -->
+                <!-- 首屏底衬：自转的线框二十面体 + 柔光。
+                     画布由 hero-canvas.js 驱动（5KB 手写三维投影）。
+                     Live2D 立绘层已按需移除，这两层底衬保留 —— 没有它们
+                     右半屏就只剩一片空黑。 -->
                 <div class="hero__char" id="hero-char" aria-hidden="true">
-                    <!-- 旧版首屏那个自转的线框二十面体，退到立绘背后当底衬。
-                         比角色大一圈，只在她的轮廓之外露出来。 -->
                     <div class="hero__backdrop">
                         <canvas id="hero-canvas"></canvas>
                     </div>
                     <div class="hero__char-glow"></div>
-                    <div class="hero__char-stage" id="hero-stage">
-                        <!-- 剧照垫场：从实际渲染帧截取的静态荧（66KB），模型
-                             加载期间先由它占位，就绪后淡出无缝交接；加载
-                             失败时它就是最终形态；reduced-motion 下它是全部 -->
-                        <img class="hero__live2d-still" id="hero-live2d-still"
-                            src="assets/live2d/lumine/still.webp" alt=""
-                            aria-hidden="true" />
-                    </div>
                 </div>
 
                 <div class="hero__copy">
@@ -527,6 +516,23 @@
         </div>
     </footer>
 
+    <!-- 滚动进度条：荧 —— 她同时就是页面的滚动条。
+         官方 Q 版立绘（四周年「星路拾忆」公告附图，裁边压缩 14KB）。
+         她沿视口底边飞行，X 位置就是阅读进度：向下滚向右飞，向上滚回头；
+         抓住她拖拽即可卷动页面，点进度线跳转，键盘 ←/→/PageUp/PageDown/
+         Home/End 也能操作（role=slider）。纵向滚动条已在 base.css 隐藏，
+         位置指示由她顶班。JS（lumine-progress.js）只写 --progress /
+         data-dir / data-dragging 三个状态，其余全在 components.css 里算。 -->
+    <div class="lumine-progress" id="lumine-progress" data-dir="fwd">
+        <div class="lumine-progress__bar" aria-hidden="true"></div>
+        <div class="lumine-progress__rider" role="slider" tabindex="0"
+            aria-label="Scroll progress" aria-valuemin="0" aria-valuemax="100"
+            aria-valuenow="0">
+            <img class="lumine-progress__char" src="assets/img/lumine-progress.webp"
+                alt="" width="163" height="176" decoding="async" draggable="false" />
+        </div>
+    </div>
+
     <!-- 背景音乐：HOYO-MiX《风息的离别诗》整曲（175s，Opus mono 24k ≈ 616KB，
          AAC 40k 兜底 Safari）。浏览器禁止有声自动播放，默认关闭，点左下角
          开关开启；上次开着走的话本次首次交互自动续上。曲子开头极轻、结尾
@@ -575,12 +581,12 @@
     <script src="assets/js/vendor/ScrollTrigger.min.js"></script>
     <script src="assets/js/vendor/lenis.min.js"></script>
     <script src="assets/js/preloader.js"></script>
-    <script src="assets/js/hero-live2d.js"></script>
     <script src="assets/js/hero-canvas.js"></script>
     <script src="assets/js/work.js"></script>
     <script src="assets/js/avatar.js"></script>
     <script src="assets/js/site.js"></script>
     <script src="assets/js/bgm.js"></script>
+    <script src="assets/js/lumine-progress.js"></script>
     <script src="assets/js/log-website.js"></script>
 </body>
 

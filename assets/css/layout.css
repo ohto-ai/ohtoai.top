@@ -317,9 +317,7 @@ html.js .site-nav[data-scrolled] {
     min-height: 100svh;
     padding-block: clamp(7rem, 16vh, 11rem) var(--section-padding);
     border-top: none;
-    /* 立绘跟随光标倾斜时，旋转会撑大它的包围盒。transform 和普通布局
-       一样计入可滚动区域，不夹住的话会冒出一条横向滚动条。
-       夹在首屏范围内即可 —— 这里没有任何元素需要溢出到外面。 */
+    /* 夹在首屏范围内 —— 这里没有任何元素需要溢出到外面。 */
     overflow: clip;
 }
 
@@ -327,17 +325,15 @@ html.js .site-nav[data-scrolled] {
     position: relative;
 }
 
-/* 常驻动画：Live2D 立绘。
-   放在首屏右半边那片空白里，补上版面重心。
-   画面由 hero-live2d.js 懒加载运行时后在 canvas 上装配（视线跟随、
-   眨眼、物理、闲置动作都由 Cubism 运行时驱动），
-   这里只管定位、呼吸和跟随光标的整体倾斜。 */
+/* 首屏底衬组合：线框二十面体（旧版首屏的常驻动画）+ 柔光。
+   Live2D 立绘层已移除，这两层自己撑住首屏右半边的版面重心。
+   绘制本身在 hero-canvas.js 里，尺寸由那里按画布的 min(w,h) 算。 */
 .hero__char {
     position: absolute;
     top: 50%;
     right: 0;
     width: clamp(300px, 38vw, 580px);
-    aspect-ratio: 1;             /* 素材是 1200×1200 正方形 */
+    aspect-ratio: 1;
     /* 垂直居中用负 margin，不用 translate: 0 -50%。
        实测 translate 那版在这台机器上没进 getBoundingClientRect ——
        computed 值明明写着 "0px -50%"，元素却停在下方被视口切掉。
@@ -345,17 +341,9 @@ html.js .site-nav[data-scrolled] {
     margin-top: calc(clamp(300px, 38vw, 580px) / -2);
     z-index: 0;
     pointer-events: none;
-    /* 视线/头部的转向反应由 Live2D 模型自身的角度参数完成，
-       这里只管呼吸和定位 */
-    transform-origin: 50% 78%;   /* 以"脖子"附近为轴，转动才自然 */
 }
 
-/* 立绘背后的线框结构（旧版首屏那个自转的二十面体）。
-
-   比角色盒大一圈，只在她的轮廓之外露出来 —— 形成"技术图形衬着
-   有机形象"的对比。绘制本身在 hero-canvas.js 里，尺寸由那里按
-   画布的 min(w,h) 算，所以这里改 inset 就等于同时放大图形。
-
+/* 线框层：比容器大一圈，让结构感漫出边界一点。
    溢出的部分由 .hero 的 overflow: clip 收掉，不会撑宽页面。 */
 /* 尺寸必须定在这层 div 上，不能直接给 canvas 写 inset。
    canvas 是替换元素，width/height: auto 时不会像普通块那样被 inset
@@ -373,7 +361,7 @@ html.js .site-nav[data-scrolled] {
     height: 100%;
 }
 
-/* 背后的柔光：让角色从深底上浮起来，而不是硬贴上去。
+/* 柔光：让线框从深底上浮起来，而不是硬贴上去。
 
    注意 inset 必须是 0，不能用负值向外扩 —— 绝对定位元素同样计入
    可滚动区域，之前写 inset: -14% 直接把页面撑宽（1440px 下溢出 99px）。
@@ -386,8 +374,8 @@ html.js .site-nav[data-scrolled] {
     pointer-events: none;
 }
 
-/* 呼吸。加在 .hero__char 上，和 stage 层各管一个 transform ——
-   同一元素上又做 keyframe 又用 JS 写 transform 会互相覆盖。 */
+/* 呼吸：整组底衬缓慢浮沉，和自转一起给首屏一个"活着"的底子。
+   加在 .hero__char 这层，backdrop 和 glow 跟着一起动，不用各写一份。 */
 .hero__char {
     animation: char-float 4.5s var(--ease) infinite alternate;
 }
@@ -397,43 +385,8 @@ html.js .site-nav[data-scrolled] {
     to   { transform: translateY(9px); }
 }
 
-/* 跟随光标平移 + 倾斜曾经由 JS 写在这一层的 transform 上；
-   换 Live2D 后这些反应全部交给模型自身的角度参数。
-   指针事件仍只开在这一层：点角色会触发动作，背后的柔光和线框仍然穿透。 */
-.hero__char-stage {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    will-change: transform;
-    pointer-events: auto;
-    cursor: pointer;
-}
-
-/* Live2D 画布由运行时动态插入：JS 负责尺寸、加高与底边对齐
-   （style.top 直接写），这里只保留绝对定位的挂载方式 */
-.hero__live2d-canvas {
-    position: absolute;
-    left: 0;
-}
-
-/* 剧照垫场：与画布同几何（JS 写 style），模型就绪后加 is-done 淡出。
-   指针事件关掉 —— 点击要落到 stage 上触发表情 */
-.hero__live2d-still {
-    position: absolute;
-    left: 0;
-    top: 0;
-    opacity: 1;
-    pointer-events: none;
-    transition: opacity 0.45s var(--ease);
-}
-
-.hero__live2d-still.is-done {
-    opacity: 0;
-}
-
-/* 文字压在动画之上。
-   宽度必须收成内容宽度：块级元素默认占满整行，透明的那半截会盖住
-   右侧立绘，把点击全部截走。 */
+/* 文字。宽度必须收成内容宽度：块级元素默认占满整行，
+   透明的那半截会盖到容器右边，把点击截走。 */
 .hero__copy {
     position: relative;
     z-index: 1;
@@ -453,11 +406,8 @@ html.js .site-nav[data-scrolled] {
     }
 }
 
-/* 窄屏没有横向空间并排 —— 退到文字后面当底纹 */
-/* 窄屏：文字占满宽度，立绘退成背景质感。
-   位置上移 —— 30% 时它正压在正文和宣言那几行下面，字读起来发糊。
-   注意透明度不能加在 .hero__char 上：那会把线框二十面体一起压到
-   几乎不可见。这里只淡出立绘本身和柔光，线框单独控制。 */
+/* 窄屏：文字占满宽度，线框退成背景质感。
+   位置上移 —— 压在正文和宣言那几行下面时透明度要压低，字才读得清。 */
 @media (max-width: 860px) {
     .hero__char {
         top: 26%;
@@ -467,25 +417,18 @@ html.js .site-nav[data-scrolled] {
         opacity: 1;
     }
 
-    .hero__char-stage {
-        opacity: 0.16;
-        /* 窄屏立绘退成底纹，不再拦截点击 */
-        pointer-events: none;
-        cursor: default;
-    }
-
     .hero__char-glow {
         opacity: 0.16;
     }
 
-    /* 线框留在立绘背后，压得比桌面更淡，避免干扰正文 */
+    /* 线框压得比桌面更淡，避免干扰正文 */
     .hero__backdrop {
         inset: -40%;
         opacity: 0.24;
     }
 }
 
-/* 减少动效：呼吸与跟随都停掉，只留一张静态立绘 */
+/* 减少动效：呼吸停掉，线框由 hero-canvas.js 自己降级成静帧 */
 @media (prefers-reduced-motion: reduce) {
     .hero__char { animation: none; }
 }

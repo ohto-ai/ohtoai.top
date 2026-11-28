@@ -920,3 +920,147 @@ html:not(.js) .bgm {
         transition: none;
     }
 }
+
+/* ==========================================================================
+   滚动进度条 —— 荧（同时就是页面的滚动条）
+   官方 Q 版立绘（四周年「星路拾忆」公告附图，裁边压成 14KB webp）沿视口
+   底边飞行，X 位置就是阅读进度。原图朝右飞，所以向下滚不用翻面；
+   向上滚翻回来朝左。纵向滚动条已在 base.css 隐藏，位置指示由她顶班。
+
+   她是可操作的滚动条：抓住拖拽卷页、点进度线跳转、键盘方向键微调
+   （role=slider）。容器本身 pointer-events:none，只在她和进度线上
+   重新打开 —— 除这两个盒子外，整条底部对页面点击完全透明。
+
+   JS（lumine-progress.js）只写三个状态：--progress（0~1）、data-dir、
+   data-dragging；位置、航线、浮动全在这边用 calc / keyframes 算。
+   ========================================================================== */
+
+.lumine-progress {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    /* BGM 开关(90)之下、内容之上：她飞过左下角开关时不会盖住它，
+       开关也始终可点 */
+    z-index: 89;
+    pointer-events: none;
+    --progress: 0;
+
+    /* 图的显示尺寸。裁边后 163×176 近似方形，按宽度定档 */
+    --lumine-size: clamp(3rem, 6vw, 4.25rem);
+
+    /* 航线起止留白。起点给左下角的 BGM 开关让位：表达式复制自
+       .bgm__toggle 的定位 clamp，另加 44px(开关) + 12px(间隙)；
+       终点留一点呼吸，不贴死右缘 */
+    --lane-start: calc(clamp(0.9rem, 2vw, 1.5rem) + 44px + 12px);
+    --lane-end: clamp(0.9rem, 2vw, 1.5rem);
+}
+
+/* 没有 JS 就没有驱动者；加载页期间文档还是虚高的。两种情况整层退场 */
+html:not(.js) .lumine-progress,
+html.is-loading .lumine-progress,
+.lumine-progress[data-hidden] {
+    opacity: 0;
+    visibility: hidden;
+}
+
+/* 进度线：既是进度显示，也是滚动条的"轨道"——点它直接跳转。
+   2px 的线没法点，命中区用 ::before 加厚（伪元素不参与布局），
+   拖拽逻辑在 lumine-progress.js 里，轨道和角色共用同一套。 */
+.lumine-progress__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--border);
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.lumine-progress__bar::before {
+    content: "";
+    position: absolute;
+    inset: -12px 0 -6px;
+}
+
+/* 进度填充用 scaleX 而不是改 width：合成器路径，滚动时零布局 */
+.lumine-progress__bar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: 0 50%;
+    transform: scaleX(var(--progress));
+}
+
+.lumine-progress__rider {
+    position: absolute;
+    bottom: 0.4rem;
+    /* 航线：lane-start + (可用宽度 - 图宽) * progress */
+    left: calc(
+        var(--lane-start) +
+            (100% - var(--lane-start) - var(--lane-end) - var(--lumine-size)) *
+            var(--progress)
+    );
+    width: var(--lumine-size);
+    /* 原图朝右飞，向右滚就是原图朝向，不用翻面 */
+    transform: scaleX(1);
+    transition: transform 0.45s var(--ease);
+    /* 她是滚动条本体：只有这个盒子拦截点击（容器仍是 none） */
+    pointer-events: auto;
+    cursor: grab;
+    /* 抓住她拖动时，别让浏览器把触摸手势当页面滚动 */
+    touch-action: none;
+    border-radius: var(--radius-sm);
+}
+
+/* 向上滚：回头，翻成朝左 */
+.lumine-progress[data-dir="back"] .lumine-progress__rider {
+    transform: scaleX(-1);
+}
+
+/* 正被拖拽：指针抓握感、翻面即时响应、浮动暂停（被"拿"在手里） */
+.lumine-progress[data-dragging] .lumine-progress__rider {
+    cursor: grabbing;
+    transition: none;
+}
+
+.lumine-progress[data-dragging] .lumine-progress__char {
+    animation-play-state: paused;
+}
+
+/* 键盘可达（role=slider）：焦点环跟全站一致 */
+.lumine-progress__rider:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 4px;
+}
+
+.lumine-progress__char {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* 飞行的浮沉感：小幅上下漂。位移用 translate 属性，
+       和 rider 的 scaleX 翻面分层互不打架 */
+    animation: lumine-bob 2.4s ease-in-out infinite alternate;
+    filter: drop-shadow(0 10px 16px oklch(0% 0 0 / 0.4));
+}
+
+@keyframes lumine-bob {
+    from {
+        translate: 0 2px;
+    }
+    to {
+        translate: 0 -3px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lumine-progress__rider {
+        transition: none;
+    }
+
+    .lumine-progress__char {
+        animation: none;
+    }
+}

@@ -35,10 +35,17 @@ html {
     -webkit-text-size-adjust: 100%;
     /* 无 JS 时锚点跳转的平滑滚动。 */
     scroll-behavior: smooth;
-    /* 不要沿用旧站那句全局 *::-webkit-scrollbar { display: none } ——
-       它抹掉了所有页面的滚动位置指示器。这里改成细滚动条。 */
-    scrollbar-width: thin;
-    scrollbar-color: var(--gray-500) transparent;
+    /* 纵向滚动条整体让位。当年在这里写细滚动条，是因为全局藏掉之后
+       页面没了位置指示器；现在指示器由底部飞行的荧承担
+       （.lumine-progress，可拖拽可键盘操作），可以放心藏回去了。
+       只"藏"不"锁"—— 滚轮 / 触摸 / 键盘的滚动完全不受影响。
+       scrollbar-width（FF/新版 Chromium）和 ::-webkit-scrollbar
+       （老 Chromium / Safari）双写，缺一个都有平台漏网。 */
+    scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+    display: none;
 }
 
 /* Lenis 接管滚动后，必须关掉 CSS 的平滑滚动，否则两者会互相抢滚动位置。

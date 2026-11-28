@@ -70,6 +70,12 @@
             overscroll: false,
         });
 
+        // 挂到 window 上给兄弟模块用：lumine-progress.js 的拖拽必须走
+        // lenis.scrollTo 而不是 window.scrollTo —— 后者会被 lenis 的
+        // rAF 补间拉回它自己的目标位置（实测：拖拽荧卷页立刻被拽回）。
+        // 现在没有别的暴露渠道，走全局是最省事的约定。
+        window.__ohtoLenis = lenis;
+
         // Lenis 接管滚动后，CSS 的 scroll-behavior 会打架，关掉它
         de.style.scrollBehavior = "auto";
 
@@ -404,7 +410,7 @@
                     },
                 });
 
-                // 常驻动画：移动得更快，拉开与文字的前后关系
+                // 底衬（线框+柔光）：移动得比文字快，拉开与文字的前后关系
                 var heroChar = gsap.to(".hero__char", {
                     yPercent: -34,
                     ease: "none",
