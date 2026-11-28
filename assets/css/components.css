@@ -1084,7 +1084,10 @@ html.is-loading .lumine-progress,
     /* 飞得比荧高一点：小个子飘在上层，相遇时是"编队"而不是叠影 */
     bottom: 1.05rem;
     width: var(--paimon-size);
-    transform: translate3d(var(--paimon-x, 0px), 0, 0) scaleX(var(--paimon-flip, 1));
+    /* 外层只管逐帧定位。翻面必须下沉到 img 层 —— 若和外层 translate
+       挤在同一个 transform 上，翻面用的 transition 会把每帧的位移
+       写入也一起平滑掉，整只派蒙都会变成"橡皮泥" */
+    transform: translate3d(var(--paimon-x, 0px), 0, 0);
     pointer-events: none;
     will-change: transform;
 }
@@ -1093,6 +1096,11 @@ html.is-loading .lumine-progress,
     display: block;
     width: 100%;
     height: auto;
+    /* 翻面在 img 层：0.45s 转身，和荧的 rider 同款缓动。
+       浮动用的是 translate 属性，跟这里的 transform 各管各的，
+       互不覆盖 */
+    transform: scaleX(var(--paimon-flip, 1));
+    transition: transform 0.45s var(--ease);
     /* 派蒙扑腾得慌张：小振幅高频率，相位与荧的浮动错开 */
     animation: paimon-flap 1.7s ease-in-out infinite alternate;
     filter: drop-shadow(0 8px 12px oklch(0% 0 0 / 0.35));
@@ -1110,5 +1118,6 @@ html.is-loading .lumine-progress,
 @media (prefers-reduced-motion: reduce) {
     .lumine-progress__paimon-char {
         animation: none;
+        transition: none;
     }
 }
