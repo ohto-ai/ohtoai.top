@@ -680,39 +680,59 @@ html.js .site-nav[data-scrolled] {
     position: relative;
     z-index: var(--z-content);
     border-top: 1px solid var(--border);
-    /* 上方留出台词带的空间，小字贴底 */
-    padding-block: clamp(7.5rem, 18vh, 12rem) 2rem;
+    /* 片终字卡占据上方，靠自己的上下外边距撑开空白；小字贴底 */
+    padding-block: 0 2rem;
     font-size: var(--fs-small);
     color: var(--text-muted);
 }
 
-/* 结尾台词：《奇蛋物语》终章，大户爱。
-   独占页脚上方的台词带 —— 大、浅、两侧渐隐，装饰不参与读屏与交互。 */
-.site-footer__quote {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: clamp(1.25rem, 3vh, 2.25rem);
-    margin: 0;
+/* 片终字卡 —— 「FIN」。
+   戏到落幕，银幕上只剩这一个词。所以这里刻意脱离正文的 Inter，
+   换成有笔锋的衬线标题字：Mac 上是 Didot，Windows 上是 Bodoni MT，
+   两者都没有时退到 Palatino / Georgia / Times —— 这几款打出来
+   都是"老电影片尾"的样子，而不是网页正文。
+
+   字距拉到半个字身，让三个字母各自站着、彼此留白；
+   字号不大不小：再大就成了水印，再小就只是页脚小字。
+   FIN 是装饰，不参与读屏与交互。 */
+.site-footer__fin {
+    position: relative;
+    /* 上边距是字卡到页脚上边框的距离，下边距是留给"散场"的空白，
+       两者一起撑出页脚顶部这段无字的区域 */
+    margin: clamp(2rem, 4vh, 3rem) 0 clamp(3rem, 7vh, 5rem);
     text-align: center;
     white-space: nowrap;
-    line-height: 1.15;
-    /* 20 个全角字符：4.3vw 时约 84vw 宽，宽屏留出渐隐边距、窄屏不换行 */
-    font-size: clamp(1rem, 4.3vw, 4.6rem);
+    line-height: 1;
+    font-family:
+        Didot, "Bodoni MT", "Bodoni 72",
+        "Palatino Linotype", "Book Antiqua",
+        Georgia, "Times New Roman", serif;
+    font-size: clamp(1.75rem, 3.6vw, 3.25rem);
     font-weight: 400;
-    letter-spacing: 0.06em;
-    color: oklch(97.5% 0.002 var(--base-hue) / 0.09);
-    -webkit-mask-image: linear-gradient(to right,
-            transparent, #000 18%, #000 82%, transparent);
-    mask-image: linear-gradient(to right,
-            transparent, #000 18%, #000 82%, transparent);
+    text-transform: uppercase;
+    letter-spacing: 0.5em;
+    /* 字距会在最后一个字母后面也留一份空档，整行看起来偏左。
+       补一个等宽的左内边距（右内边距为 0），字形才回到正中。 */
+    padding-left: 0.5em;
+    color: oklch(97.5% 0.002 var(--base-hue) / 0.5);
     pointer-events: none;
     user-select: none;
 }
 
-/* 页脚文字压在水印之上 */
-.site-footer .container {
-    position: relative;
+/* 字下的一道细线：场记板收工的那一划。
+   走文档流（不绝对定位），这样它会算进字卡高度，
+   无论页脚留多少空白都不会和下面的信息行叠在一起。 */
+.site-footer__fin::after {
+    content: "";
+    display: block;
+    width: clamp(4rem, 10vw, 8rem);
+    height: 1px;
+    margin: 0.6em auto 0;
+    /* 父级有 0.5em 左内边距，内容框中心因此右偏 0.25em，补回来 */
+    translate: -0.25em 0;
+    background: linear-gradient(to right,
+            transparent, currentColor 22%, currentColor 78%, transparent);
+    opacity: 0.45;
 }
 
 .site-footer__row {
