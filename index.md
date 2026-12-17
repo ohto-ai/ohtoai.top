@@ -55,6 +55,10 @@ cross-platform utilities — along with a steady stream of Minecraft plugins.
 - [Steam](https://steamcommunity.com/id/OhtoAi-02)
 - [Blog](https://blog.ohtoai.top/)
 
+## Friends
+
+- [beiklive](https://beiklive.top/) — 写代码，爱折腾，相信小的东西也可以很可靠。
+
 ## Contact
 
 <me@ohtoai.top>

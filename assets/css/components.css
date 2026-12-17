@@ -527,6 +527,93 @@
 }
 
 /* --------------------------------------------------------------------------
+   友链
+   和作品卡片同一套底：surface 色块 + 2px 砖缝，悬停同样只换底色和描边、
+   不位移。头像直接用对方的 GitHub 头像，不存本地副本。
+   -------------------------------------------------------------------------- */
+.friends-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 2px;
+}
+
+.friend-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1.1rem 1.25rem;
+    background: var(--surface);
+    transition: background-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+
+.friend-card:hover,
+.friend-card:focus-visible {
+    background: var(--surface-hover);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.friend-card__avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-deep);
+    object-fit: cover;
+    flex-shrink: 0;
+    transition: transform 0.5s var(--ease);
+}
+
+.friend-card:hover .friend-card__avatar,
+.friend-card:focus-visible .friend-card__avatar {
+    transform: scale(1.06);
+}
+
+.friend-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.friend-card__name {
+    font-size: var(--fs-h3);
+    letter-spacing: var(--ls-h3);
+    line-height: var(--lh-h3);
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.friend-card__desc {
+    font-size: var(--fs-small);
+    line-height: 1.55;
+    color: var(--text-muted);
+    /* 介绍最多两行，卡片高度不会被长文案撑爆 */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.friend-card__arrow {
+    flex-shrink: 0;
+    color: var(--accent);
+    opacity: 0;
+    transform: translate(-4px, 4px);
+    transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+
+.friend-card:hover .friend-card__arrow,
+.friend-card:focus-visible .friend-card__arrow {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+/* --------------------------------------------------------------------------
    移动端菜单
    -------------------------------------------------------------------------- */
 .nav-panel {
